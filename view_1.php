@@ -6,6 +6,7 @@
   <title>Sensor Data Visualization</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/fetch_data.js"></script>
 </head>
 <body>
   <!-- Navigation Bar -->
@@ -24,9 +25,6 @@
       <div class="col-md-4 mb-2">
         <label for="locationSelect" class="form-label fw-bold">Select Location</label>
         <select id="locationSelect" class="form-select">
-          <option value="UR">University of Rwanda</option>
-          <option value="CMU">Carnegie Mellon University</option>
-          <option value="MAKERERE">Makerere University</option>
         </select>
       </div>
       <div class="col-md-4 mb-2">
@@ -34,9 +32,18 @@
         <select id="nodeSelect" class="form-select">
         </select>
       </div>
-      <div class="col-md-4 d-flex align-items-end">
-        <button id="refreshButton" class="btn btn-outline-primary w-100">Refresh Data</button>
+      <div class="col-md-4 mb-2">
+        <label for="nodeSelect" class="form-label fw-bold">Select time</label>
+        <select id="nodeSelect" class="form-select">
+          <option value="all">All</option>
+          <option value="hourly">Last Hour</option>
+          <option value="weekly">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>          
+        </select>
       </div>
+      
     </div>
 
     <!-- Temperature Chart -->
@@ -70,18 +77,31 @@
     </div>
 
   </div>
-<!-- Pressure Chart -->
-
 
   <!-- Scripts -->
   <script>
+   document.addEventListener('DOMContentLoaded', () => {
+    loadLocationOptions(); // Populate locations
+
+    // When a location is selected, load nodes
+    document.getElementById("locationSelect").addEventListener("change", function () {
+      const selectedLocationId = this.value;
+      if (selectedLocationId) {
+        loadNodeOptionsByLocation(selectedLocationId);
+        console.log(`Location changed to: ${selectedLocationId}`);
+      }
+    });
+  });
+    
    let temperatureChart, humidityChart, pressureChart, rainChart;
 
 
     async function fetchDataAndUpdateCharts(nodeId) {
       try {
         const response = await fetch(`get_data.php?node_id=${encodeURIComponent(nodeId)}`);
+        console.log(`Fetching data for node: ${nodeId}`);
         const data = await response.json();
+        console.log(`Data fetched for node ${nodeId}:`, data);
 
         const parsedData = data.map(row => JSON.parse(row.data));
 
@@ -132,7 +152,7 @@
                 }
             }
             });
-            }
+    }
 const humiditySeries = {
   aht20: parsedData.map(d => d.humidity.aht20[0]),
   sht31: parsedData.map(d => d.humidity.sht31[0]),
@@ -246,9 +266,9 @@ if (rainChart) {
     const nodeSelect = document.getElementById('nodeSelect');
     const refreshButton = document.getElementById('refreshButton');
 
-    refreshButton.addEventListener('click', () => {
-      fetchDataAndUpdateCharts(nodeSelect.value);
-    });
+    // refreshButton.addEventListener('click', () => {
+    //   fetchDataAndUpdateCharts(nodeSelect.value);
+    // });
 
     // Load initial data
     fetchDataAndUpdateCharts(nodeSelect.value);
@@ -258,31 +278,31 @@ if (rainChart) {
       fetchDataAndUpdateCharts(nodeSelect.value);
     }, 10000);
     async function loadNodeOptions() {
-  try {
-    const response = await fetch('get_nodes.php');
-    const nodes = await response.json();
-    const nodeSelect = document.getElementById('nodeSelect');
-    nodeSelect.innerHTML = ''; // Clear existing options
+    try {
+      const response = await fetch('get_nodes.php');
+      const nodes = await response.json();
+      const nodeSelect = document.getElementById('nodeSelect');
+      nodeSelect.innerHTML = ''; // Clear existing options
 
-    nodes.forEach(nodeId => {
-      const option = document.createElement('option');
-      option.value = nodeId;
-      option.textContent = nodeId;
-      nodeSelect.appendChild(option);
-    });
+      nodes.forEach(nodeId => {
+        const option = document.createElement('option');
+        option.value = nodeId;
+        option.textContent = nodeId;
+        nodeSelect.appendChild(option);
+      });
 
-    // Load data for the first node by default
-    if (nodes.length > 0) {
-      fetchDataAndUpdateCharts(nodes[0]);
+      // Load data for the first node by default
+      if (nodes.length > 0) {
+        fetchDataAndUpdateCharts(nodes[0]);
+      }
+
+    } catch (err) {
+      console.error("Error loading node options:", err);
     }
-
-  } catch (err) {
-    console.error("Error loading node options:", err);
-  }
 }
 
 // Call the function to load options
-loadNodeOptions();
+//loadNodeOptions();
 
   </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

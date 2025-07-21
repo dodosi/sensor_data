@@ -6,6 +6,8 @@ $nodeId = isset($_GET['node_id']) ? $conn->real_escape_string($_GET['node_id']) 
 $query = "SELECT timestamp, data  FROM sensor_readings";
 if (!empty($nodeId)) {
     $query .= " WHERE node_id = '$nodeId'";
+}else{
+    return;
 }
 $query .= " ORDER BY timestamp DESC LIMIT 20";
 //echo $query;
