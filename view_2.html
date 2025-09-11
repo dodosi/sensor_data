@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sensor Dashboard</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link rel="stylesheet" href="css/chart.css"/>
+  
+  <!-- Chart.js & plugins -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    .chart-container {
+      width: 100%;
+      height: 350px;
+      margin-bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">Sensor Portal</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="team.html">Team</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Data</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="view_1.php">View Data</a></li>
+              <li><a class="dropdown-item" href="request-data.html">Request Data</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="exploration.html">Explorer</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Filters -->
+  <div class="container mt-4">
+    <div class="row mb-4">
+      <div class="col-md-4">
+        <label for="nodeSelect" class="form-label fw-bold">Select Node</label>
+        <select id="nodeSelect" class="form-select">
+          <!-- Options populated dynamically -->
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label for="timeSelect" class="form-label fw-bold">Select Time Range</label>
+        <select id="timeSelect" class="form-select">
+          <option value="hourly">Last Hour</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+    </div>
+  <h2 id="locationTitle">Node Location: </h2>
+
+     <div class="card mb-5">
+      <div class="card-body">
+        <h5 class="card-title">Temperature</h5>
+         <!-- <div class="chart-wrapper"> -->
+           <canvas id="temperatureChart"></canvas>
+         <!-- </div> -->
+      </div>      
+    </div>
+     <!-- Humidity Chart -->
+    <div class="card mb-5">
+      <div class="card-body">
+         <h5 class="card-title">Humidity</h5>
+           <canvas id="humidityChart"></canvas>
+      </div>
+    </div>
+    <div class="card mb-5">
+        <div class="card-body">
+            <h5 class="card-title">Pressure</h5>
+              <canvas id="pressureChart"></canvas> 
+        </div>
+    </div>
+
+    <!-- Rain Chart -->
+    <div class="card mb-5">
+        <div class="card-body">
+            <h5 class="card-title">Rain Intensity & Volume</h5>
+            <canvas id="rainChart"></canvas>
+        </div>
+    </div>
+
+  <!-- JS (modules) -->
+  <script type="module" src="js/charts/main.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

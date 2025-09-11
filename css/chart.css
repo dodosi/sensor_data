@@ -1,0 +1,10 @@
+.chart-wrapper {
+  width: 25%;
+   overflow-x: auto;       /* horizontal scroll if chart is wider */
+  padding-bottom: 10px;   /* space for scrollbar */
+}
+
+.chart-wrapper canvas {
+  width: 200px;       /* make chart wider than container if needed */
+  height: 350px;           /* fixed chart height */
+}

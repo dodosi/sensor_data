@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sensor Data Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <script src="https://cdn.plot.ly/plotly-2.24.2.min.js"></script>
+  <script src="js/fetch_data.js" type="module"></script>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" href="#">Sensor Portal</a>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  <div class="row align-items-center mb-4">
+    <div class="col-md-4 mb-2">
+      <label for="nodeSelect" class="form-label fw-bold">Select Node</label>
+      <select id="nodeSelect" class="form-select"></select>
+    </div>
+    <div class="col-md-4 mb-2">
+      <label for="timeSelect" class="form-label fw-bold">Select Time</label>
+      <select id="timeSelect" class="form-select">
+        <option value="all">All</option>
+        <option value="hourly">Last Hour</option>
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+        <option value="yearly">Yearly</option>
+      </select>
+    </div>
+    <h5 id="locationTitle">Node Location: </h5>
+  </div>
+
+  <div class="card mb-4"><div class="card-body"><div id="temperatureChart"></div></div></div>
+  <div class="card mb-4"><div class="card-body"><div id="humidityChart"></div></div></div>
+  <div class="card mb-4"><div class="card-body"><div id="pressureChart"></div></div></div>
+  <div class="card mb-4"><div class="card-body"><div id="rainChart"></div></div></div>
+</div>
+
+<script type="module">
+import { loadNodeOptions, loadLocationsByNode } from './js/fetch_data.js';
+
+const nodeSelect = document.getElementById('nodeSelect');
+const timeSelect = document.getElementById('timeSelect');
+const locationTitle = document.getElementById('locationTitle');
+
+// Utility: create/update Plotly charts
+function createOrUpdatePlot(divId, traces, layout = {}) {
+  const defaultLayout = {
+    margin: { t: 40, r: 20, l: 50, b: 50 },
+    xaxis: { title: 'Time', rangeslider: { visible: true } },
+    yaxis: { title: 'Value' },
+    showlegend: true
+  };
+  Plotly.react(divId, traces, { ...defaultLayout, ...layout }, { responsive: true });
+}
+
+// Fetch and update all charts
+async function fetchDataAndUpdateCharts(nodeId, timeRange) {
+  if (!nodeId || !timeRange) return;
+  try {
+    const res = await fetch(`api/get_data.php?node_id=${nodeId}&time_range=${timeRange}`);
+    const data = await res.json();
+    const parsedData = data.map(d => JSON.parse(d.data));
+    const labels = data.map(d => d.timestamp);
+
+    // Temperature
+    createOrUpdatePlot('temperatureChart', [
+      { x: labels, y: parsedData.map(d => d.temperature.aht20[0]), mode: 'lines', name: 'AHT20', line: { color: 'red' } },
+      { x: labels, y: parsedData.map(d => d.temperature.sht31[0]), mode: 'lines', name: 'SHT31', line: { color: 'green' } },
+      { x: labels, y: parsedData.map(d => d.temperature.bme280[0]), mode: 'lines', name: 'BME280', line: { color: 'blue' } },
+      { x: labels, y: parsedData.map(d => d.temperature.htu21[0]), mode: 'lines', name: 'HTU21', line: { color: 'orange' } }
+    ], { title: 'Temperature (°C)' });
+
+    // Humidity
+    createOrUpdatePlot('humidityChart', [
+      { x: labels, y: parsedData.map(d => d.humidity.aht20[0]), mode: 'lines', name: 'AHT20', line: { color: 'red' } },
+      { x: labels, y: parsedData.map(d => d.humidity.sht31[0]), mode: 'lines', name: 'SHT31', line: { color: 'green' } },
+      { x: labels, y: parsedData.map(d => d.humidity.bme280[0]), mode: 'lines', name: 'BME280', line: { color: 'blue' } },
+      { x: labels, y: parsedData.map(d => d.humidity.htu21[0]), mode: 'lines', name: 'HTU21', line: { color: 'orange' } }
+    ], { title: 'Humidity (%)' });
+
+    // Pressure
+    createOrUpdatePlot('pressureChart', [
+      { x: labels, y: parsedData.map(d => d.pressure[0]), mode: 'lines', name: 'Pressure', line: { color: 'purple' } }
+    ], { title: 'Pressure (hPa)' });
+
+    // Rain
+    createOrUpdatePlot('rainChart', [
+      { x: labels, y: parsedData.map(d => d.rain.intensity), mode: 'lines', name: 'Rain Intensity', line: { color: 'navy' } },
+      { x: labels, y: parsedData.map(d => d.rain.volume), mode: 'lines', name: 'Rain Volume', line: { color: 'teal' } }
+    ], { title: 'Rainfall (mm)' });
+
+  } catch (err) {
+    console.error('Error fetching charts data:', err);
+  }
+}
+
+// Node & time selection events
+document.addEventListener('DOMContentLoaded', () => {
+  loadNodeOptions();
+
+  nodeSelect.addEventListener('change', () => {
+    const nodeId = nodeSelect.value;
+    loadLocationsByNode(nodeId);
+    fetchDataAndUpdateCharts(nodeId, timeSelect.value);
+  });
+
+  timeSelect.addEventListener('change', () => {
+    fetchDataAndUpdateCharts(nodeSelect.value, timeSelect.value);
+  });
+
+  // Initial fetch
+  fetchDataAndUpdateCharts(nodeSelect.value, timeSelect.value);
+
+  // Auto-refresh every 5 minutes
+  setInterval(() => fetchDataAndUpdateCharts(nodeSelect.value, timeSelect.value), 5 * 60 * 1000);
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

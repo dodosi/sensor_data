@@ -4,37 +4,52 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Sensor Data Visualization</title>
+  <link rel="stylesheet" href="css/chart.css"/>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="js/fetch_data.js"></script>
+  <script type="module" src="/charts/main.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
 </head>
 <body>
   <!-- Navigation Bar -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container-fluid">
-      <a class="navbar-brand" href="#">Sensor Dashboard</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">Sensor Portal</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
         <span class="navbar-toggler-icon"></span>
       </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="team.html">Team</a></li>
+          <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Data</a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="view_1.php">View Data</a></li>
+                    <li><a class="dropdown-item" href="request-data.html">Request Data</a></li>
+                </ul>
+                </li>
+            <li class="nav-item"><a class="nav-link" href="exploration.html">Explorer</a></li>
+
+        </ul>
+      </div>
     </div>
   </nav>
-
+<button id="resetZoom" class="btn btn-secondary">Reset Zoom</button>
   <!-- Filters -->
   <div class="container mt-4">
     <div class="row align-items-center mb-4">
-      <div class="col-md-4 mb-2">
-        <label for="locationSelect" class="form-label fw-bold">Select Location</label>
-        <select id="locationSelect" class="form-select">
-        </select>
-      </div>
       <div class="col-md-4 mb-2">
         <label for="nodeSelect" class="form-label fw-bold">Select Node</label>
         <select id="nodeSelect" class="form-select">
         </select>
       </div>
+           
       <div class="col-md-4 mb-2">
-        <label for="nodeSelect" class="form-label fw-bold">Select time</label>
-        <select id="nodeSelect" class="form-select">
+        <label for="timeSelect" class="form-label fw-bold">Select time</label>
+        <select id="timeSelect" class="form-select">
           <option value="all">All</option>
           <option value="hourly">Last Hour</option>
           <option value="weekly">Daily</option>
@@ -43,28 +58,34 @@
           <option value="yearly">Yearly</option>          
         </select>
       </div>
-      
+      <h2 id="locationTitle">Node Location: </h2>
     </div>
 
     <!-- Temperature Chart -->
     <div class="card mb-5">
       <div class="card-body">
         <h5 class="card-title">Temperature</h5>
-        <canvas id="temperatureChart"></canvas>
+         <div class="chart-wrapper">
+           <canvas id="temperatureChart"></canvas>
+         </div>
       </div>
     </div>
 
     <!-- Humidity Chart -->
     <div class="card mb-5">
       <div class="card-body">
-        <h5 class="card-title">Humidity</h5>
-        <canvas id="humidityChart"></canvas>
+         <h5 class="card-title">Humidity</h5>
+         <div class="chart-wrapper">
+           <canvas id="humidityChart"></canvas>
+        </div>
       </div>
     </div>
     <div class="card mb-5">
         <div class="card-body">
             <h5 class="card-title">Pressure</h5>
-            <canvas id="pressureChart"></canvas>
+            <div class="chart-wrapper">
+              <canvas id="pressureChart"></canvas>
+            </div>
         </div>
     </div>
 
@@ -81,27 +102,37 @@
   <!-- Scripts -->
   <script>
    document.addEventListener('DOMContentLoaded', () => {
-    loadLocationOptions(); // Populate locations
-
+    //loadLocationOptions(); // Populate locations
+    loadNodeOptions();
     // When a location is selected, load nodes
-    document.getElementById("locationSelect").addEventListener("change", function () {
-      const selectedLocationId = this.value;
-      if (selectedLocationId) {
-        loadNodeOptionsByLocation(selectedLocationId);
-        console.log(`Location changed to: ${selectedLocationId}`);
+    document.getElementById("nodeSelect").addEventListener("change", function () {
+      const selectedNodeId = this.value;
+      if (selectedNodeId) {
+        //loadNodeOptionsByLocation(selectedLocationId);
+        loadLocationsByNode(selectedNodeId)
+        console.log(`Location changed to: ${selectedNodeId}`);
       }
     });
+    document.getElementById("timeSelect").addEventListener("change", function () {
+      const selectedTimeId = this.value;
+      if (selectedTimeId ) {
+        //loadNodeOptionsByLocation(selectedLocationId);
+       fetchDataAndUpdateCharts(nodeSelect.value, selectedTimeId);
+        console.log(`Fetching Based On: ${selectedTimeId}`);
+      }
+    });
+
   });
     
    let temperatureChart, humidityChart, pressureChart, rainChart;
 
 
-    async function fetchDataAndUpdateCharts(nodeId) {
+    async function fetchDataAndUpdateCharts(nodeId,timeRange) {
       try {
-        const response = await fetch(`get_data.php?node_id=${encodeURIComponent(nodeId)}`);
-        console.log(`Fetching data for node: ${nodeId}`);
-        const data = await response.json();
-        console.log(`Data fetched for node ${nodeId}:`, data);
+         const response = await fetch(`api/get_data.php?node_id=${encodeURIComponent(nodeId)}&time_range=${encodeURIComponent(timeRange)}`);
+         const data = await response.json();
+         console.log("API:", `api/get_data.php?node_id=${encodeURIComponent(nodeId)}&time_range=${encodeURIComponent(timeRange)}`);
+         console.log("Fetched data:", data);
 
         const parsedData = data.map(row => JSON.parse(row.data));
 
@@ -135,23 +166,32 @@
                     { label: 'HTU21', data: temperatureSeries.htu21, borderColor: 'orange', borderWidth: 1 }
                 ]
                 },  
-            options: {
-                responsive: true,
-                interaction: {
-                    mode: 'index',
-                    intersect: false
-                },
-                plugins: {
-                    legend: {
-                    position: 'top'
-                    },
-                    title: {
-                    display: true,
-                    text: 'Sensor Measurements'
+           options: {
+                   responsive: false,
+                   maintainAspectRatio: false,
+                   interaction: { mode: 'index', intersect: false },
+                  plugins: {
+                    legend: { position: 'top' },
+                    title: { display: true, text: 'Humidity Measurements' },
+                    zoom: {
+                      pan: {
+                        enabled: true,
+                        mode: 'x',
+                        modifierKey: null   // drag without shift/ctrl
+                      },
+                      zoom: {
+                        wheel: { enabled: true },
+                        pinch: { enabled: true },
+                        mode: 'x'
+                      }
                     }
+                  },
+                  scales: {
+                    x: { ticks: { autoSkip: true, maxRotation: 45 } }
+                  }
                 }
-            }
-            });
+
+      });
     }
 const humiditySeries = {
   aht20: parsedData.map(d => d.humidity.aht20[0]),
@@ -182,11 +222,22 @@ if (humidityChart) {
       ]
     },
     options: {
-        responsive: true,
-        interaction: {
+         responsive: true,
+         maintainAspectRatio: false,
+         interaction: {
             mode: 'index',
             intersect: false
-        },
+         },
+          scales: {
+                x: {
+                  ticks: {
+                    autoSkip: true,    // don't hide labels automatically
+                    maxTicksLimit: 20,
+                    maxRotation: 45,
+                    // minRotation: 45
+                  }
+                }
+              },
         plugins: {
             legend: {
             position: 'top'
@@ -276,33 +327,10 @@ if (rainChart) {
     // Auto-refresh every minute
     setInterval(() => {
       fetchDataAndUpdateCharts(nodeSelect.value);
-    }, 10000);
-    async function loadNodeOptions() {
-    try {
-      const response = await fetch('get_nodes.php');
-      const nodes = await response.json();
-      const nodeSelect = document.getElementById('nodeSelect');
-      nodeSelect.innerHTML = ''; // Clear existing options
-
-      nodes.forEach(nodeId => {
-        const option = document.createElement('option');
-        option.value = nodeId;
-        option.textContent = nodeId;
-        nodeSelect.appendChild(option);
-      });
-
-      // Load data for the first node by default
-      if (nodes.length > 0) {
-        fetchDataAndUpdateCharts(nodes[0]);
-      }
-
-    } catch (err) {
-      console.error("Error loading node options:", err);
-    }
-}
-
+    }, 60000*5);
+   
 // Call the function to load options
-//loadNodeOptions();
+
 
   </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

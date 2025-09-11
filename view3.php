@@ -45,6 +45,10 @@
       <button id="filterBtn" class="btn btn-primary mt-2">Filter</button>
       
     </div>
+<!-- HTML -->
+<div id="temperatureChart" style="width:100%; height:500px;">
+  
+</div>
 
     <!-- Temperature Chart -->
     <div class="card mb-5">
