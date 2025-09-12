@@ -3,7 +3,7 @@ include 'db_connection.php';
 
 $nodeId = isset($_GET['node_id']) ? $conn->real_escape_string($_GET['node_id']) : '';
 $range = isset($_GET['time_range']) ? $_GET['time_range'] : 'hourly'; // default to hourly
-
+$nodeId='ENV_00'.$nodeId;
 if (empty($nodeId)) {
     http_response_code(400);
     echo json_encode(["error" => "Missing node_id"]);
@@ -17,7 +17,7 @@ switch ($range) {
         $from = date('Y-m-d H:i:s', strtotime('-1 hour'));
         break;
     case 'daily':
-        $from = date('Y-m-d H:i:s', strtotime('-1 day'));
+        $from = date('Y-m-d H:i:s', strtotime('+1 day'));
         break;
     case 'weekly':
         $from = date('Y-m-d H:i:s', strtotime('-1 week'));
