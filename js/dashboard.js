@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     fetchDataAndUpdateCharts(currentNode, timeSelect.value);
-    alert("Loaded.....");
+    //alert("Loaded.....");
   });
 
 

@@ -13,7 +13,7 @@ body {
 
 /* Map left */
 .map-container {
-  flex: 0.35;
+  flex: 0.5;
   height: 100%;
 }
 #map {
@@ -23,7 +23,7 @@ body {
 
 /* Graphs right */
 .graphs-container {
-  flex: 0.65;
+  flex: 0.5;
   display: flex;
   flex-direction: column;
   padding: 8px;

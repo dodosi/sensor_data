@@ -17,7 +17,7 @@ switch ($range) {
         $from = date('Y-m-d H:i:s', strtotime('-1 hour'));
         break;
     case 'daily':
-        $from = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $from = date('Y-m-d H:i:s', strtotime('-1 day'));
         break;
     case 'weekly':
         $from = date('Y-m-d H:i:s', strtotime('-1 week'));
