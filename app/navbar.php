@@ -23,7 +23,7 @@ if(isset($_SESSION['role'])){
         <li class="nav-item"><a class="nav-link" href="home.html">Home</a></li>
         <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
         <li class="nav-item"><a class="nav-link" href="team.html">Team</a></li>
-        <li class="nav-item"><a class="nav-link" href="dashboard.html">Explorer</a></li>
+        <!-- <li class="nav-item"><a class="nav-link" href="dashboard.html">Explorer</a></li> -->
  <!-- Guest links -->
             
             <li class="nav-item"><a class="nav-link" href="register.php">Register</a></li>
@@ -34,7 +34,7 @@ if(isset($_SESSION['role'])){
                 <li class="nav-item"><a class="nav-link" href="login.php">Logout</a></li>
             <?php else: ?>
                 <!-- Regular user links -->
-                <li class="nav-item"><a class="nav-link" href="dashboard.php">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
                 
             <?php endif; ?>
       
