@@ -45,30 +45,7 @@
 </head>
 <body>
   <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container">
-      <a class="navbar-brand" href="index.html">Sensor Portal</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
-          <li class="nav-item"><a class="nav-link" href="team.html">Team</a></li>
-          <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Data</a>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="view_1.php">View Data</a></li>
-                    <li><a class="dropdown-item" href="request-data.html">Request Data</a></li>
-                </ul>
-                </li>
-            <li class="nav-item"><a class="nav-link" href="exploration.html">Explorer</a></li>
-
-        </ul>
-      </div>
-    </div>
-  </nav>
+    <?php include 'navbar.php'; ?>
 
   <div class="hero">
     <h1>Welcome to Sensor Data Portal</h1>
