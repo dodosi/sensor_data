@@ -50,7 +50,7 @@
   <div class="hero">
     <h1>Welcome to Sensor Data Portal</h1>
     <p>View and compare environmental sensor data from CMU, UR, and Makerere</p>
-    <a href="view.php" class="btn btn-main">Go to Visualizations</a>
+    <a href="dashboard.html" class="btn btn-main">Go to Visualizations</a>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
